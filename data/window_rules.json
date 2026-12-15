@@ -1,0 +1,7 @@
+{
+  "_설명": "패널을 보여 줄 창 규칙. 한글 프로그램일 때만 패널을 보여 준다. (2026-12-15 사용자 요청: 공문 기능을 공문 도우미로 옮겨서 기안기에서는 숨김. 다시 기안기에서도 보이게 하려면 edufine_programs 에 \"WXSClient.exe\" 를 넣으면 됨)",
+  "hwp_programs": ["hwp.exe"],
+  "edufine_programs": [],
+  "browser_programs": ["chrome.exe", "msedge.exe", "whale.exe"],
+  "edufine_title_keywords": []
+}
