@@ -3,7 +3,7 @@
 저장 버튼은 스크롤 밖 아래에 고정 (작은 노트북 화면에서 잘려 [저장]이 안 보이던 품의 도우미 경험).
 [AI] 탭(API 키)은 2026-12-15 공문 도우미로 옮기면서 뺐다.
 
-data/styles.json 의 세 부분을 화면에서 고친다.
+서식 설정(처음 값 data/styles.json)의 세 부분을 화면에서 고친다. 바꾼 값은 %APPDATA%\\한글도우미\\styles.json 에 저장.
   - 학교 기본 서식 (큰 제목·소제목·본문 버튼)
   - 붙여넣은 글 정리
   - 문서 서식 통일
@@ -211,6 +211,6 @@ class SettingsDialog(QDialog):
         except OSError as e:
             log.exception("서식 설정 저장 실패")
             QMessageBox.warning(self, "저장 못 함",
-                                f"설정 파일에 쓰지 못했어요.\n({e})\n프로그램 폴더가 쓰기 금지된 곳인지 확인하세요.")
+                                f"설정 파일에 쓰지 못했어요.\n({e})\n잠시 뒤에 다시 저장해 보세요.")
             return
         self.accept()

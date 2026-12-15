@@ -1,5 +1,8 @@
 """7단계: 학교 기본 서식 목록 읽기 (data/styles.json). 한글 없이 돈다.
 
+처음 값은 data/styles.json, [설정] 창에서 바꾼 값은 %APPDATA%\\한글도우미\\styles.json 에 둔다.
+(샘 도구함은 업데이트할 때 예전 프로그램 폴더를 지우므로, 프로그램 폴더에 저장하면 바꾼 값이 사라진다. 2026-12-15)
+
 실제 적용은 app/hwp_link.py 가 한다. 여기서는 값 검사와 단위 바꾸기만 한다.
 """
 import json
@@ -7,11 +10,28 @@ import os
 from dataclasses import dataclass
 
 from app.logger import get_logger
+from app.settings import SETTINGS_DIR
 
 log = get_logger()
 
 from app.paths import ROOT  # noqa: E402  (.exe 일 때는 .exe 옆 폴더)
 DEFAULT_PATH = os.path.join(ROOT, "data", "styles.json")
+USER_PATH = os.path.join(SETTINGS_DIR, "styles.json")      # [설정] 창에서 저장한 값 (업데이트해도 남음)
+
+
+def _current_path():
+    """(읽을 파일, 문제). 저장한 값이 있으면 그 파일, 없거나 망가졌으면 처음 값 파일."""
+    try:
+        with open(USER_PATH, encoding="utf-8-sig") as f:
+            if isinstance(json.load(f), dict):
+                return USER_PATH, None
+        why = "파일 모양이 이상함"
+    except FileNotFoundError:
+        return DEFAULT_PATH, None
+    except (OSError, ValueError) as e:
+        why = str(e)
+    log.warning("저장한 서식 설정을 못 읽어 처음 값을 씀: %s (%s)", USER_PATH, why)
+    return DEFAULT_PATH, "저장한 서식 설정을 못 읽어 처음 값을 씀 ([설정]에서 다시 저장하세요)"
 
 
 @dataclass
@@ -84,9 +104,13 @@ def _parse_cleanup(raw):
     return r
 
 
-def load(path=DEFAULT_PATH):
+def load(path=None):
     """(서식 목록, 정리 규칙, 문제 목록). 망가진 서식은 빼고, 정리 규칙이 이상하면 기본값."""
     problems = []
+    if path is None:
+        path, problem = _current_path()
+        if problem:
+            problems.append(problem)
     try:
         with open(path, encoding="utf-8-sig") as f:
             data = json.load(f)
@@ -144,9 +168,11 @@ def decide_size(rule, in_body, size_pt, bold):
     return rule.sub_pt if bold is True else rule.body_pt
 
 
-def load_unify(path=DEFAULT_PATH):
+def load_unify(path=None):
     """(통일 규칙, 문제 목록). 값이 이상하면 그 값만 기본값을 쓴다."""
     r, problems = UnifyRule(), []
+    if path is None:
+        path, _ = _current_path()        # 못 읽은 이유는 load() 가 알려 줌
     try:
         with open(path, encoding="utf-8-sig") as f:
             raw = json.load(f).get("문서 서식 통일", {})
@@ -227,16 +253,20 @@ def merge_settings(data, styles, cleanup, unify):
     return _tidy(out)
 
 
-def save_settings(styles, cleanup, unify, path=DEFAULT_PATH):
-    """styles.json 에 저장. 저장 전 원래 파일을 styles.json.bak 으로 남긴다. 실패하면 예외."""
+def save_settings(styles, cleanup, unify, path=None):
+    """서식 설정 저장 (path 를 안 주면 USER_PATH). 저장 전 원래 파일을 .bak 으로 남긴다. 실패하면 예외."""
+    source = path
+    if path is None:
+        path, (source, _) = USER_PATH, _current_path()     # 처음 저장할 때는 처음 값 파일의 설명 글을 이어받음
+        os.makedirs(os.path.dirname(path), exist_ok=True)
     try:
-        with open(path, encoding="utf-8-sig") as f:
+        with open(source, encoding="utf-8-sig") as f:
             text = f.read()
         data = json.loads(text)
     except (OSError, ValueError):
         text, data = None, {}
     out = json.dumps(merge_settings(data, styles, cleanup, unify), ensure_ascii=False, indent=2) + "\n"
-    if text is not None:
+    if text is not None and source == path:
         with open(path + ".bak", "w", encoding="utf-8") as f:
             f.write(text)
     tmp = path + ".tmp"

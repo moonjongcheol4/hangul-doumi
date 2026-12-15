@@ -24,7 +24,7 @@
 
 1. 이 저장소의 **Releases**에서 `HangulDoumi_v버전.zip` 을 내려받습니다.
 2. 압축을 **바탕화면이나 문서 폴더**에 풉니다.
-   - `C:\Program Files` 안에는 두지 마세요. [설정]에서 바꾼 값을 저장하지 못합니다.
+   - `C:\Program Files` 안에는 두지 마세요. `data` 폴더의 파일을 고치기 어렵습니다.
 3. `한글도우미` 폴더 안의 **한글도우미.exe** 를 실행합니다.
    - "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행** 을 누릅니다. (직접 만든 프로그램이라 서명이 없어서 뜨는 창입니다)
 4. 편하게 쓰려면 한글도우미.exe 를 오른쪽 클릭 → **바로 가기 만들기** → 바탕화면으로 옮깁니다.
@@ -34,11 +34,12 @@
 ## 우리 학교에 맞게 바꾸기
 
 - 패널 아래 **[설정]** 버튼: 글꼴·글자 크기·줄 간격 등을 화면에서 바꾸고 저장하면 바로 적용됩니다. "모두 이 글꼴로" 버튼으로 모든 글꼴을 한 번에 바꿀 수 있습니다.
-- 그 밖의 내용은 `data` 폴더의 파일을 메모장으로 고칩니다.
+  - 바꾼 값은 `%APPDATA%\한글도우미\styles.json`에 저장되어 **새 버전으로 업데이트해도 그대로 남습니다.** 처음 값으로 되돌리려면 이 파일을 지우고 프로그램을 다시 켜세요.
+- 그 밖의 내용은 `data` 폴더의 파일을 메모장으로 고칩니다. 이 폴더는 업데이트하면 새것으로 바뀌니, 고친 파일은 **따로 복사해 두세요.**
 
 | 파일 | 내용 |
 |---|---|
-| `data/styles.json` | 학교 기본 서식, 문서 서식 통일, 붙여넣은 글 정리 (설정 창에서 바꾸는 값) |
+| `data/styles.json` | 학교 기본 서식, 문서 서식 통일, 붙여넣은 글 정리의 **처음 값** ([설정]에서 저장한 값이 있으면 그 값을 씁니다) |
 | `data/templates.json` + `templates/*.hwpx` | 계획서·보고서 틀 목록과 틀 파일 |
 | `data/symbols.json` | 기호 버튼 |
 | `data/window_rules.json` | 패널을 보일 프로그램 |
@@ -57,7 +58,7 @@
 pip install -r requirements.txt
 python main.py                                  # 실행
 python -m unittest discover -s tests -t .       # 테스트
-powershell -ExecutionPolicy Bypass -File build.ps1 -Version 1.0.0  # 배포용 zip 만들기 → release\
+powershell -ExecutionPolicy Bypass -File build.ps1 -Version 1.0.1  # 배포용 zip 만들기 → release\
 ```
 
 - 한글을 조작하는 코드는 `app/hwp_link.py` 한 곳에만 있습니다.

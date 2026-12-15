@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 
 from app.actions import styles as st
 
@@ -17,7 +18,7 @@ class StylesTest(unittest.TestCase):
 
     def test_real_file_matches_design(self):
         # 설계서: 한컴산뜻돋움 / 큰 제목 20pt / 소제목 12pt 굵게 / 본문 10pt
-        styles, rule, problems = st.load()
+        styles, rule, problems = st.load(st.DEFAULT_PATH)
         self.assertEqual(problems, [])
         got = {s.name: (s.font, s.size_pt, s.bold) for s in styles}
         self.assertEqual(got["큰 제목"], ("한컴산뜻돋움", 20, True))
@@ -61,7 +62,7 @@ class StylesTest(unittest.TestCase):
 
 class UnifyTest(unittest.TestCase):
     def test_real_file(self):
-        r, problems = st.load_unify()
+        r, problems = st.load_unify(st.DEFAULT_PATH)
         self.assertEqual(problems, [])
         self.assertEqual((r.font, r.ratio, r.spacing, r.body_pt, r.sub_pt, r.table_pt, r.title_pt, r.line_spacing),
                          ("한컴산뜻돋움", 100, 0, 10, 12, 10, 14, 160))
@@ -124,6 +125,33 @@ class SaveSettingsTest(unittest.TestCase):
             self.assertTrue(os.path.isfile(p + ".bak"))                            # 원래 파일 백업
             with open(p + ".bak", encoding="utf-8") as f:
                 self.assertEqual(json.load(f), original)
+
+    def test_saved_values_live_outside_program_folder(self):
+        """[설정]에서 바꾼 값은 프로그램 폴더가 아닌 곳에 → 샘 도구함이 폴더를 새로 바꿔도 남는다."""
+        with open(st.DEFAULT_PATH, "rb") as f:
+            before = f.read()
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(st, "USER_PATH", os.path.join(d, "새폴더", "styles.json")):
+            styles, rule, problems = st.load()                 # 저장한 값이 없으면 처음 값
+            self.assertEqual((styles, problems), (st.load(st.DEFAULT_PATH)[0], []))
+            unify, _ = st.load_unify()
+            styles[0].size_pt, unify.font = 22, "맑은 고딕"
+            st.save_settings(styles, rule, unify)
+            self.assertEqual(st.load()[0][0].size_pt, 22)
+            self.assertEqual(st.load_unify()[0].font, "맑은 고딕")
+            with open(st.USER_PATH, encoding="utf-8") as f:
+                self.assertIn("설명", json.load(f))
+            styles[0].size_pt = 24
+            st.save_settings(styles, rule, unify)               # 두 번째 저장: 앞의 값은 .bak 으로
+            self.assertEqual(st.load(st.USER_PATH + ".bak")[0][0].size_pt, 22)
+            with open(st.USER_PATH, "w", encoding="utf-8") as f:
+                f.write("{ 망가짐")
+            with self.assertLogs("hwp_helper", level="WARNING"):
+                styles, _r, problems = st.load()               # 망가지면 처음 값 + 알림
+                self.assertEqual(st.load_unify()[0].font, st.load_unify(st.DEFAULT_PATH)[0].font)
+            self.assertEqual(styles[0].size_pt, 20)
+            self.assertEqual(len(problems), 1)
+        with open(st.DEFAULT_PATH, "rb") as f:
+            self.assertEqual(f.read(), before)                  # 프로그램 폴더의 파일은 그대로
 
     def test_save_when_file_broken(self):
         with tempfile.TemporaryDirectory() as d:
