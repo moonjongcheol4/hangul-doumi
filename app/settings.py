@@ -26,7 +26,7 @@ DEFAULTS = {
     "money_il_before_cheon": True,   # 금액 한글: 1000 → '일천'(True) / '천'(False)
     "money_jeong": False,            # 금액 한글 끝에 '정' 붙이기 (…원정)
     "markpen_color": "#FFFF00",      # 형광펜 색 (기본 노랑)
-    "border_edges": [],              # 표 '선 고르기'로 켜 둔 선 (빈 목록이면 모든 선)
+    "border_edges": [],              # 이제 쓰지 않는다 (1.1.0부터 '선 고르기'는 켤 때마다 꺼진 채로 시작)
     # 아래 둘은 이제 쓰지 않는다 (2026-12-15 공문 도우미로 옮김). 예전에 저장한 암호화 키가 지워지지 않게 이름만 남긴다
     "ai": {},
     "ai_writer": {},

@@ -22,6 +22,7 @@ import win32com.client
 import win32gui
 import win32process
 
+from app.actions.table import border_change
 from app.logger import get_logger
 
 log = get_logger()
@@ -458,7 +459,7 @@ class HwpLink:
         """테두리. outer/inner = 한글 굵기 번호(None 은 그대로), line = 한글 선 번호(None 은 그대로, 0 은 없음).
         edges = 바꿀 선 이름 목록(EDGES 의 이름). 비어 있으면 모든 선 + 칸 선택이 없을 땐 표 전체.
                 골랐으면 그 선만 + 칸 선택이 없을 땐 커서가 있는 칸만.
-        굵기만 바꿀 때 '선 없음'이던 곳은 실선으로 바꿔서 보이게 한다.
+        실제로 무엇을 바꿀지는 app.actions.table.border_change 가 정한다.
         6단계 실험: 칸 하나의 아래 선을 없애면 한글이 아래 칸의 위 선도 같이 없앤다(겹친 선 처리)."""
         chosen = [e for e in (edges or []) if e in self.EDGES]
 
@@ -466,20 +467,21 @@ class HwpLink:
             act = self.hwp.CreateAction("CellBorderFill")
             pset = act.CreateSet()
             act.GetDefault(pset)
-            names = chosen or list(self.EDGES)
-            todo = [(self.EDGES[n][0], self.EDGES[n][1], outer if self.EDGES[n][2] == "outer" else inner)
-                    for n in names]
-            if chosen and all(not pset.ItemExist(t) for t, _, _ in todo):
+            many = self.hwp.SelectionMode == 19      # 칸을 2개 이상 선택함 → 안쪽 선이 있음
+            if chosen and not many and all(self.EDGES[n][2] == "inner" for n in chosen):
                 return "안쪽 선은 칸을 2개 이상 선택해야 바꿀 수 있어요"
-            for type_key, width_key, width in todo:
-                if not pset.ItemExist(type_key):     # 칸 1개만 선택하면 안쪽 선 항목이 없음
+
+            def now(key):     # 선택한 칸들의 값이 서로 다르면 항목이 비어 있다 → None
+                return pset.Item(key) if pset.ItemExist(key) else None
+            for name in chosen or self.EDGES:
+                type_key, width_key, side = self.EDGES[name]
+                if side == "inner" and not many:
                     continue
-                if line is not None:
-                    pset.SetItem(type_key, line)
+                kind, width = border_change(now(type_key), now(width_key), line, outer if side == "outer" else inner)
+                if kind is not None:
+                    pset.SetItem(type_key, kind)
                 if width is not None:
                     pset.SetItem(width_key, width)
-                    if line is None and pset.Item(type_key) == 0:
-                        pset.SetItem(type_key, 1)
             return bool(act.Execute(pset))
         if not chosen:
             return self._table_do("테두리", run, "table")

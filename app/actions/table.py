@@ -46,6 +46,29 @@ def line_type(name):
     return LINE_TYPES[key]
 
 
+DOUBLE = LINE_TYPES["이중선"]
+THIN, DOUBLE_MIN = width_index(0.12), width_index(0.5)
+
+
+def border_change(kind, width, line, new_width):
+    """선 하나를 어떻게 바꿀지 → (선 번호, 굵기 번호). None 은 그대로 둔다.
+    kind·width: 지금 선 번호·굵기 번호 (선택한 칸마다 다르면 None).  line: 바꿀 선 번호.  new_width: 바꿀 굵기 번호.
+
+    - 이중선은 얇으면 두 줄이 붙어 굵은 선 하나처럼 보인다 → 0.5mm 보다 얇으면 0.5mm 로
+    - 이중선을 실선·점선으로 바꾸면 그 굵기가 남아 혼자 두꺼워진다 → 0.12mm 로
+    - 굵기 단추를 누르면 실선이 된다 (점선은 그대로). 이중선이 남아 실선과 섞이지 않게
+    """
+    if line is not None:
+        if new_width is None and line == DOUBLE and (width is None or width < DOUBLE_MIN):
+            new_width = DOUBLE_MIN
+        elif new_width is None and line not in (0, DOUBLE) and kind == DOUBLE:
+            new_width = THIN
+        return line, new_width
+    if new_width is None:
+        return None, None
+    return (1 if kind in (None, 0, DOUBLE) else None), new_width
+
+
 @dataclass
 class TableButton:
     label: str

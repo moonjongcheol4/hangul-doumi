@@ -34,6 +34,25 @@ class TableTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             t.line_type("물결")
 
+    def test_border_change(self):
+        double, solid, dot, none = 8, 1, 3, 0
+        # 얇은 실선 → 이중선: 두 줄이 보이게 0.5mm. 이미 더 굵으면 그대로
+        self.assertEqual(t.border_change(solid, 1, double, None), (double, 7))
+        self.assertEqual(t.border_change(solid, 10, double, None), (double, None))
+        # 이중선 → 실선·점선: 이중선 때문에 커진 굵기도 되돌림
+        self.assertEqual(t.border_change(double, 7, solid, None), (solid, 1))
+        self.assertEqual(t.border_change(double, 7, dot, None), (dot, 1))
+        self.assertEqual(t.border_change(solid, 6, dot, None), (dot, None))
+        # 굵기 단추: 이중선·선 없음·섞인 곳은 실선으로, 점선은 점선 그대로
+        self.assertEqual(t.border_change(double, 7, None, 6), (solid, 6))
+        self.assertEqual(t.border_change(none, 1, None, 6), (solid, 6))
+        self.assertEqual(t.border_change(None, None, None, 6), (solid, 6))
+        self.assertEqual(t.border_change(dot, 1, None, 6), (None, 6))
+        # 칸마다 선이 달라도 건너뛰지 않음
+        self.assertEqual(t.border_change(None, None, double, None), (double, 7))
+        self.assertEqual(t.border_change(None, None, solid, None), (solid, None))
+        self.assertEqual(t.border_change(double, 7, none, None), (none, None))
+
     def test_real_file_loads(self):
         groups, problems = t.load_groups()
         self.assertEqual(problems, [])

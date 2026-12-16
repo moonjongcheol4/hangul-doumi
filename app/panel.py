@@ -332,7 +332,6 @@ class Panel(QWidget):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(2)
         self.edge_buttons = {}     # 선 고르기: 선 이름 → 켜고 끄는 버튼
-        saved_edges = self.cfg.get("border_edges") or []
         for g in groups:
             title = QLabel(g.name)
             title.setObjectName("tableGroupTitle")
@@ -348,7 +347,6 @@ class Panel(QWidget):
                 btn.setToolTip(b.tip or b.label)
                 if b.action == "선고르기" and b.params["edge"] != "전체":
                     btn.setCheckable(True)
-                    btn.setChecked(b.params["edge"] in saved_edges)
                     self.edge_buttons[b.params["edge"]] = btn
                     btn.toggled.connect(self._on_edges_changed)
                 else:
@@ -571,9 +569,7 @@ class Panel(QWidget):
         return [name for name, btn in self.edge_buttons.items() if btn.isChecked()]
 
     def _on_edges_changed(self, _=None):
-        edges = self._chosen_edges()
-        self.cfg["border_edges"] = edges
-        self.save_later()
+        edges = self._chosen_edges()     # 저장하지 않는다: 지난번에 켜 둔 선 때문에 일부만 바뀌는 일이 없게 켤 때마다 꺼진 채로 시작
         self.flash_status(f"고른 선: {'·'.join(edges)}" if edges else "고른 선 없음 → 모든 선이 바뀜", seconds=4)
 
     def _table_action(self, tb):
