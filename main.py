@@ -1,9 +1,10 @@
-"""한글 도우미 실행 시작점.  실행: python main.py"""
+"""한글 서식(예전 이름: 한글 도우미) 실행 시작점.  실행: python main.py"""
 import sys
 
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication
 
+from app import theme
 from app.logger import get_logger
 from app.panel import Panel
 
@@ -17,7 +18,7 @@ QUIT_ON_LAST = False
 
 
 def tell_existing_instance() -> bool:
-    """이미 켜진 한글 도우미가 있으면 '앞으로 나와' 신호를 보내고 True."""
+    """이미 켜진 패널이 있으면 '앞으로 나와' 신호를 보내고 True."""
     sock = QLocalSocket()
     sock.connectToServer(INSTANCE_KEY)
     if sock.waitForConnected(500):
@@ -41,8 +42,9 @@ def main():
     if not server.listen(INSTANCE_KEY):
         log.error("중복 실행 확인 통로를 열지 못함: %s", server.errorString())
 
-    log.info("한글 도우미 시작")
+    log.info("한글 서식 시작")
     app.setQuitOnLastWindowClosed(QUIT_ON_LAST)
+    theme.apply(app)
     panel = Panel()
     panel.show()
 

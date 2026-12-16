@@ -1,10 +1,14 @@
-# 한글 도우미
+# 한글 서식
+
+(예전 이름: 한글 도우미)
 
 한글(HWP) 옆에 붙어 다니는 작은 패널입니다. 학교에서 자주 하는 반복 편집을 버튼 한 번으로 처리합니다.
 **한글 2018** 기준으로 만들고 확인했습니다.
 
-> 공문 본문 틀과 AI로 공문 쓰기는 **공문 도우미**로 옮겼습니다 (v1.0.0부터).
-> 공문은 [공문 도우미](https://github.com/moonjongcheol4/gongmun-doumi)에서 쓰세요.
+> **한결**(선생님 업무 도구)을 쓰면 거기서 고른 글꼴과 아이콘을 따라갑니다. (다음에 켤 때 바뀝니다)
+>
+> 공문 본문 틀과 AI로 공문 쓰기는 **공문**(예전 이름: 공문 도우미)으로 옮겼습니다 (v1.0.0부터).
+> 공문은 [공문](https://github.com/moonjongcheol4/gongmun-doumi)에서 쓰세요.
 
 ## 할 수 있는 것
 
@@ -58,7 +62,7 @@
 pip install -r requirements.txt
 python main.py                                  # 실행
 python -m unittest discover -s tests -t .       # 테스트
-powershell -ExecutionPolicy Bypass -File build.ps1 -Version 1.0.1  # 배포용 zip 만들기 → release\
+powershell -ExecutionPolicy Bypass -File build.ps1 -Version 1.1.0  # 배포용 zip 만들기 → release\
 ```
 
 - 한글을 조작하는 코드는 `app/hwp_link.py` 한 곳에만 있습니다.

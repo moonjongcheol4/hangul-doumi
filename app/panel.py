@@ -1,7 +1,7 @@
 """패널 화면 (1단계: 뼈대).
 
 - 항상 위, 제목줄 드래그로 이동, 오른쪽 아래 모서리로 크기 조절(최소 크기 있음)
-- 접기·펼치기: ▲/▼ 버튼 또는 제목줄 더블클릭. 접어도 "한글 도우미" 글씨는 보임
+- 접기·펼치기: ▲/▼ 버튼 또는 제목줄 더블클릭. 접어도 "한글 서식" 글씨는 보임
 - 투명도 슬라이더 30~100%
 - 위치·크기·투명도·접힘 상태 저장/복원, 화면 밖으로 나가지 않게 보정
 - ★ 가장 중요: 패널을 클릭해도 한글의 포커스·커서를 빼앗지 않음
@@ -43,8 +43,8 @@ MA_NOACTIVATE = 3
 SW_SHOWNOACTIVATE = 4
 
 MIN_W, MIN_H = 200, 160
-TITLE_H = 28
-GONGMUN_NOTE = "공문은 '공문 도우미'에서 써요"
+TITLE_H = 32
+GONGMUN_NOTE = "공문은 한결의 '공문'에서 써요"
 
 
 class TitleBar(QWidget):
@@ -61,7 +61,9 @@ class TitleBar(QWidget):
         lay = QHBoxLayout(self)
         lay.setContentsMargins(8, 0, 2, 0)
         lay.setSpacing(2)
-        self.label = QLabel("한글 도우미")
+        self.icon = QLabel()
+        self.icon.setPixmap(QApplication.windowIcon().pixmap(18, 18))
+        self.label = QLabel("한글 서식")
         self.label.setObjectName("titleText")
         self.btn_fold = QPushButton("▲")
         self.btn_fold.setToolTip("접기 / 펼치기")
@@ -71,6 +73,8 @@ class TitleBar(QWidget):
             b.setFixedSize(24, 22)
             b.setObjectName("titleButton")
             b.setFocusPolicy(Qt.NoFocus)
+        lay.addWidget(self.icon)
+        lay.addSpacing(3)
         lay.addWidget(self.label)
         lay.addStretch()
         lay.addWidget(self.btn_fold)
@@ -103,7 +107,7 @@ class Panel(QWidget):
         # 패널은 활성 창이 되지 않으므로(포커스 안 뺏기) Qt 기본값으로는 말풍선 설명이 안 뜬다 → 항상 보이게
         self.setAttribute(Qt.WA_AlwaysShowToolTips)
         self.setFocusPolicy(Qt.NoFocus)
-        self.setWindowTitle("한글 도우미")
+        self.setWindowTitle("한글 서식")
         self.setMinimumSize(MIN_W, TITLE_H)
 
         self.cfg = settings.load()
@@ -266,6 +270,7 @@ class Panel(QWidget):
                     btn.setObjectName("symbolButton")
                     if len(b.label) == 1:
                         btn.setFixedSize(30, 28)          # 글자 하나짜리는 작은 네모 버튼
+                        btn.setStyleSheet("padding: 0;")  # ㎜처럼 넓은 기호가 잘리지 않게
                     else:
                         btn.setFixedHeight(28)
                     btn.setToolTip(b.tip or f"커서 위치에 '{b.text}' 넣기")
@@ -646,21 +651,7 @@ class Panel(QWidget):
         self.flash_status(msg, seconds=5)
 
     def _apply_style(self):
-        self.setStyleSheet("""
-            Panel { background: #f7f7f7; border: 1px solid #8a8a8a; }
-            #titleBar { background: #2f5d8a; }
-            #titleText { color: white; font-weight: bold; }
-            #titleButton { color: white; background: transparent; border: none; }
-            #titleButton:hover { background: rgba(255,255,255,0.25); }
-            #status { color: #444; }
-            QPushButton { padding: 4px; }
-            #symbolButton { padding: 2px 6px; font-size: 13px; }
-            #groupTab { padding: 3px 0; }
-            #groupTab:checked { background: #2f5d8a; color: white; border: 1px solid #2f5d8a; }
-            #gongmunNote { color: #555; background: #e8eef5; padding: 5px 6px; border-radius: 4px; }
-            #tableGroupTitle { color: #2f5d8a; font-weight: bold; margin-top: 2px; }
-            #symbolButton:checked { background: #ffd54f; border: 1px solid #c79a00; font-weight: bold; }
-        """)
+        """색과 글꼴은 app/theme.py에 있다. 여기서는 배경이 칠해지게만 한다."""
         self.setAttribute(Qt.WA_StyledBackground, True)
 
     # ── 포커스 빼앗지 않기 ───────────────────────────────

@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QDialog, QDoubleSpinBox,
                                QGridLayout, QGroupBox, QHBoxLayout, QLabel, QMessageBox, QPushButton, QScrollArea,
                                QSpinBox, QVBoxLayout, QWidget)
 
+from app import theme
 from app.actions.styles import save_settings
 from app.logger import get_logger
 
@@ -26,6 +27,10 @@ log = get_logger()
 def _font_box(name):
     box = QFontComboBox()
     box.setEditable(True)          # 이 PC에 없는 글꼴 이름도 그대로 보이고 고칠 수 있게
+    names = box.model()            # 한결에서 빌린 화면 글꼴은 한글에 없을 수 있으니 고르지 못하게 뺀다
+    for row in reversed(range(names.rowCount())):
+        if names.index(row, 0).data() in theme.borrowed:
+            names.removeRow(row)
     box.setCurrentFont(QFont(name or ""))
     box.setEditText(name or "")
     box.setMinimumWidth(150)
@@ -57,7 +62,7 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         # 패널은 한글에서 포커스를 뺏지 않는 창이지만, 이 창은 글자를 입력해야 하므로 보통 창으로 띄움
         self.setWindowFlags(Qt.Dialog | Qt.WindowStaysOnTopHint | Qt.WindowCloseButtonHint)
-        self.setWindowTitle("한글 도우미 — 설정")
+        self.setWindowTitle("한글 서식 · 설정")
         self.path = path
         self.styles = copy.deepcopy(styles)
         self.cleanup = copy.deepcopy(cleanup)
@@ -96,6 +101,7 @@ class SettingsDialog(QDialog):
         btns = QHBoxLayout()
         btns.addStretch()
         save = QPushButton("저장")
+        save.setObjectName("primary")
         save.setDefault(True)
         save.clicked.connect(self._save)
         cancel = QPushButton("취소")
