@@ -50,7 +50,8 @@ class TableTest(unittest.TestCase):
         self.assertEqual(t.border_change(dot, 1, None, 6), (None, 6))
         # 칸마다 선이 달라도 건너뛰지 않음
         self.assertEqual(t.border_change(None, None, double, None), (double, 7))
-        self.assertEqual(t.border_change(None, None, solid, None), (solid, None))
+        self.assertEqual(t.border_change(None, None, solid, None), (solid, 1))
+        self.assertEqual(t.border_change(None, 6, solid, None), (solid, None))
         self.assertEqual(t.border_change(double, 7, none, None), (none, None))
 
     def test_real_file_loads(self):

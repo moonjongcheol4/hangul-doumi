@@ -61,8 +61,8 @@ def border_change(kind, width, line, new_width):
     if line is not None:
         if new_width is None and line == DOUBLE and (width is None or width < DOUBLE_MIN):
             new_width = DOUBLE_MIN
-        elif new_width is None and line not in (0, DOUBLE) and kind == DOUBLE:
-            new_width = THIN
+        elif new_width is None and line not in (0, DOUBLE) and (kind == DOUBLE or (kind is None and width is None)):
+            new_width = THIN      # 선도 굵기도 제각각이면 이중선이 섞인 것이니 같이 정리한다
         return line, new_width
     if new_width is None:
         return None, None

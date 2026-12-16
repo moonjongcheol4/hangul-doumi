@@ -467,16 +467,16 @@ class HwpLink:
             act = self.hwp.CreateAction("CellBorderFill")
             pset = act.CreateSet()
             act.GetDefault(pset)
-            many = self.hwp.SelectionMode == 19      # 칸을 2개 이상 선택함 → 안쪽 선이 있음
-            if chosen and not many and all(self.EDGES[n][2] == "inner" for n in chosen):
+            # 안쪽 선이 없는 선택(칸 하나, 한 줄의 가로선)이면 항목이 없다
+            names = [n for n in (chosen or self.EDGES) if pset.ItemExist(self.EDGES[n][0])]
+            if not names:
                 return "안쪽 선은 칸을 2개 이상 선택해야 바꿀 수 있어요"
 
-            def now(key):     # 선택한 칸들의 값이 서로 다르면 항목이 비어 있다 → None
-                return pset.Item(key) if pset.ItemExist(key) else None
-            for name in chosen or self.EDGES:
+            def now(key):     # 선택한 칸마다 값이 다르면 한글은 65535를 준다 (2026-12-16 한글 2018에서 확인) → None
+                v = pset.Item(key) if pset.ItemExist(key) else None
+                return v if v is not None and 0 <= v < 100 else None
+            for name in names:
                 type_key, width_key, side = self.EDGES[name]
-                if side == "inner" and not many:
-                    continue
                 kind, width = border_change(now(type_key), now(width_key), line, outer if side == "outer" else inner)
                 if kind is not None:
                     pset.SetItem(type_key, kind)
