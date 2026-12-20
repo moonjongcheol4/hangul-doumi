@@ -19,7 +19,7 @@ QScrollArea, QScrollArea > QWidget > QWidget, QStackedWidget { background: trans
 QToolTip { background: #FFFFFF; color: #2B302E; border: 1px solid #D9DCD5; padding: 4px; }
 #titleBar { background: #FFFFFF; border-bottom: 1px solid #E1E3DD; }
 #titleText { font-weight: bold; }
-#titleButton { color: #6E7572; background: transparent; border: none; padding: 0; }
+#titleButton { color: #5C6360; background: transparent; border: none; padding: 0; }
 #titleButton:hover { background: #E6EDFA; color: #2B302E; }
 #status, #hint { color: #5F6865; }
 QPushButton { background: #FFFFFF; border: 1px solid #D9DCD5; border-radius: 5px; padding: 4px 6px; }
@@ -28,9 +28,11 @@ QPushButton:pressed { background: #D3E0F7; }
 QPushButton:disabled { color: #9AA19E; background: #F3F4F1; }
 #primary { background: #2B63C4; color: #FFFFFF; border-color: #2B63C4; padding: 5px 18px; }
 #primary:hover { background: #2453A6; }
+#primary:pressed { background: #1D4489; }
 #symbolButton { padding: 2px 6px; font-size: 13px; }
 #symbolButton:checked { background: #FFE9A8; border: 1px solid #C79A00; font-weight: bold; }
 #groupTab { padding: 4px 0; }
+#groupTab:pressed { background: #D3E0F7; }
 #groupTab:checked { background: #2B63C4; color: #FFFFFF; border: 1px solid #2B63C4; }
 #gongmunNote { color: #4A524F; background: #E6EDFA; padding: 5px 6px; border-radius: 5px; }
 #tableGroupTitle { color: #2453A6; font-weight: bold; margin-top: 2px; }
