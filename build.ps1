@@ -1,7 +1,7 @@
 ﻿# 한글 서식(한글 도우미) 배포 파일 만들기
 # 실행: 이 폴더에서  powershell -ExecutionPolicy Bypass -File build.ps1
 # 결과: release\HangulDoumi_v버전.zip  (GitHub Releases 에 올릴 파일. GitHub 은 첨부 파일 이름의 한글을 지워서 영어 이름으로 만듦)
-param([string]$Version = "1.1.0")
+param([string]$Version = "1.1.1")
 $ErrorActionPreference = "Stop"
 Set-Location $PSScriptRoot
 
